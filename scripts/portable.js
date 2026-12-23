@@ -46,10 +46,9 @@ let css = asset('.css').toString()
 for (const item of output.filter(o => /\.woff2?$/.test(o.fileName))) {
   css = css.replaceAll('/' + item.fileName, 'data:font/' + item.fileName.split('.').pop() + ';base64,' + encode(item.source))
 }
-const media = {}
-for (const name of ['starlight.png','starlight-mobile.png','scenes/0.png','scenes/1.png','scenes/2.png','scenes/3.png',
-  'love is in the air , pt 2 ( best part looped + slowed ).mp3']) {
-  media[name] = 'data:' + (name.endsWith('mp3') ? 'audio/mpeg' : 'image/png') + ';base64,' + await file(name)
+const media = { soundtrack: 'data:audio/mpeg;base64,' + encode(asset('.mp3')) }
+for (const name of ['starlight.png','starlight-mobile.png','scenes/0.png','scenes/1.png','scenes/2.png','scenes/3.png']) {
+  media[name] = 'data:image/png;base64,' + await file(name)
 }
 for (const name of ['starlight.png','starlight-mobile.png']) css = css.replaceAll('/' + name, media[name])
 const html = (await readFile('index.html','utf8'))

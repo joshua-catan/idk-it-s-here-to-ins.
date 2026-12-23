@@ -1,8 +1,8 @@
-import { media } from '../media'
+import soundtrackUrl from '../soundtrack.mp3?url'
 ﻿import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { pulse } from '../music'
 
-const defaultTrack = media('love is in the air , pt 2 ( best part looped + slowed ).mp3')
+const defaultTrack = globalThis.paxMedia?.soundtrack ?? soundtrackUrl
 const trackTitle = 'Love Is in the Air, Pt. 2'
 
 export default function Soundtrack({ ref, active }) {
@@ -19,11 +19,11 @@ export default function Soundtrack({ ref, active }) {
 
   function play() {
     const track = audio.current
-    if (!track.src) return
+    if (track.error) track.load()
     track.volume = volume / 100
     setFailed(false)
     track.play().catch(error => {
-      if (error.name !== 'AbortError') setFailed(true)
+      if (error.name !== 'AbortError' && error.name !== 'NotAllowedError') setFailed(true)
     })
   }
 
@@ -80,10 +80,12 @@ export default function Soundtrack({ ref, active }) {
   }
 
   const quiet = muted || volume === 0
+  const playbackAction = active && !playing && !quiet ? (failed ? 'Retry' : 'Play') : null
   return (
     <aside ref={panel} className="fixed top-3 right-3 z-10 text-xl text-[#fff3da] sm:top-5 sm:right-6" aria-label="Music">
       <audio id="soundtrack" ref={audio} src={defaultTrack} loop muted={muted} preload="metadata"
-        onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} />
+        onError={() => { setPlaying(false); setFailed(true) }}
+        onPlaying={() => { setPlaying(true); setFailed(false) }} onPause={() => setPlaying(false)} />
       <div className="flex justify-end">
         <button ref={toggle} className="sound-toggle flex items-center gap-2 px-3 py-1.5"
           aria-expanded={open} aria-label="Music settings" onClick={() => setOpen(!open)}>
@@ -91,14 +93,14 @@ export default function Soundtrack({ ref, active }) {
             {[6,12,17,9,5].map(height => <i key={height} className="w-[3px] bg-[#ffadb8]"
               style={{ height: quiet ? 2 : height, transform: 'scaleY(calc(1 - var(--pulse, 0) * 0.6))' }} />)}
           </span>
-          {failed ? 'Retry' : quiet ? 'Off' : playing ? 'Playing' : 'Sound'}
+          {playbackAction || (quiet ? 'Off' : playing ? 'Playing' : 'Sound')}
         </button>
       </div>
       {open && (
         <div className="dialog mt-3 grid w-64 gap-3 p-5 text-center">
           {name && <p className="truncate text-2xl text-[#ffdf96]">{name}</p>}
           {name && !active && <p>Music begins with Start.</p>}
-          {failed && <p role="alert">Playback unavailable. Try another audio file.</p>}
+          {failed && <p role="alert">The music couldn't load.</p>}
           {name && <div className="flex items-center gap-3">
             <input className="min-w-0 flex-1 accent-[#ffa9bc]" type="range" aria-label="Volume"
               value={volume} onChange={event => {
@@ -108,13 +110,13 @@ export default function Soundtrack({ ref, active }) {
                 setMuted(false)
               }} />
             <button className="min-w-16 bg-[#ffe6ad] px-1 text-[#321b45]" onClick={() => {
-              if (failed) return play()
+              if (playbackAction) return play()
               if (!volume) {
                 audio.current.volume = .35
                 setVolume(35)
               }
               setMuted(!quiet)
-            }}>{failed ? 'Retry' : quiet ? 'Unmute' : 'Mute'}</button>
+            }}>{playbackAction || (quiet ? 'Unmute' : 'Mute')}</button>
           </div>}
           <label className="relative cursor-pointer underline focus-within:outline">
             Choose local music
