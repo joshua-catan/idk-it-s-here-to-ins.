@@ -1,0 +1,304 @@
+@import "tailwindcss";
+@import "@fontsource/jersey-10/latin-400.css";
+
+body {
+  font-family: "Jersey 10", monospace;
+}
+
+@utility pixelated {
+  image-rendering: pixelated;
+}
+
+.pixel-button {
+  --depth: 6px;
+  box-shadow: inset 0 -4px #dc946e, 4px 0 black, -4px 0 black,
+    0 -4px black, 0 var(--depth) black, 0 calc(var(--depth) + 4px) black;
+  margin-bottom: 6px;
+}
+
+.pixel-button:hover {
+  background: #fff4d9;
+}
+
+.pixel-button:active {
+  --depth: 1px;
+  transform: translateY(5px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pop-in { animation: appear 180ms ease-out; }
+  @keyframes appear {
+    from { opacity: 0; transform: translateY(10px) scale(.94); }
+  }
+}
+
+@layer base {
+  button:enabled { cursor: pointer; }
+  button:disabled { opacity: .35; }
+  button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+}
+
+.shot {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  padding: clamp(1rem,4dvh,3rem) 0 1rem;
+  gap: clamp(1.4rem,4dvh,3rem);
+}
+.tv {
+  position: relative;
+  isolation: isolate;
+  width: min(94vw, 55rem, max(45dvh, calc(128dvh - 14rem)));
+  aspect-ratio: 480/352;
+}
+.tv::before {
+  content: "";
+  position: absolute;
+  inset: -42% -68% 0;
+  z-index: -2;
+  background: radial-gradient(ellipse at 48% 66%, var(--glow) 0%, transparent 67%);
+  opacity: .38;
+}
+.tv-surface {
+  position: absolute;
+  z-index: -1;
+  inset: 92% -60% -13%;
+  background:
+    radial-gradient(ellipse at 50% 26%, #000 16%, transparent 36%),
+    radial-gradient(ellipse at 48% 0%, color-mix(in srgb, var(--glow) 42%, black), transparent 62%),
+    black;
+}
+.tv-surface::before {
+  content: "";
+  display: block;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 12%,var(--glow), transparent 88%);
+  opacity: .4;
+}
+.power-light { filter: drop-shadow(0 0 4px #f85e23); }
+.tv-glass {
+  position: absolute;
+  left: 4.375%;
+  top: 15.34%;
+  width: 79.58%;
+  border-radius: 6% / 8%;
+  overflow: hidden;
+  background: #080812;
+  box-shadow: 0 0 0 3px #080711, 0 0 0 5px #272436;
+}
+.tv-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 12px 3px #050413a6;
+  background: linear-gradient(150deg, #e2edff21, transparent 28%),
+    repeating-linear-gradient(transparent 0 3px, #08051e12 3px 4px);
+}
+.caption {
+  width: min(91vw, 52rem);
+  min-height: 3.5em;
+  font-size: clamp(1.4rem, 3.8dvh, 2rem);
+  line-height: 1.12;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  color: #fff3de;
+  animation: reflect var(--duration) ease var(--delay) both; }
+.shot.fade-out { animation: blackout var(--duration) ease-in both; }
+.shot[data-loading="true"] { visibility: hidden; }
+.shot[data-loading="true"] * { animation: none; }
+
+@keyframes reflect {
+  0%, 8%, 98%, 100% { opacity: 0; }
+  15%, 89% { opacity: 1; }
+}
+@keyframes blackout {
+  0%, 86% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (max-width: 680px) {
+  .shot { padding-top: 4.25rem; }
+  .caption { font-size: clamp(1.35rem,6.4vw,1.75rem); }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .shot { gap: .75rem; padding-block: .5rem; }
+  .tv { width: min(56vw, 92dvh); }
+  .caption { font-size: clamp(1.1rem, 4.8dvh, 1.4rem); }
+}
+
+.lakeside {
+  background: url('/starlight.png') center bottom / cover no-repeat;
+}
+.title-screen {
+  bottom: 17dvh;
+  filter: drop-shadow(0 5px 14px #10082788);
+}
+.game-title {
+  margin-top: clamp(12px,2.4dvh,30px);
+  font-size: clamp(3.5rem,min(16vw,12dvh),8.5rem);
+  text-shadow: 0 .042em #974965, 0 .08em #150932, 3px 0 #150932, -3px 0 #150932;
+}
+.invitation {
+  margin: clamp(16px,3dvh,32px) 0;
+  font-size: clamp(1.4rem,3.6vmin,2rem);
+  line-height: 1;
+  text-shadow: 0 2px 3px #08031d;
+}
+.dialog {
+  background: linear-gradient(#211b40ed,#140e2bf5);
+  border: 2px solid #eeb592;
+  box-shadow: 0 0 0 4px #130e28, inset 0 0 0 5px #463055, 0 14px 70px #0a052677;
+}
+.speaker {
+  position: absolute;
+  left: 1.5rem;
+  top: -1rem;
+  padding: 0 1rem;
+  font-size: 1.5rem;
+  color: #291634;
+  background: #ffcd9e;
+  line-height: 1.2;
+  box-shadow: 0 0 0 3px #140e2b;
+}
+.check-in .pixel-button {
+  color: #ffeccf;
+  background: #36284e;
+  border: 2px solid #906384;
+  box-shadow: inset 0 -4px #221937, 0 4px #0b0921;
+  padding: .55rem .45rem;
+  margin: 0;
+  line-height: 1.05;
+}
+.check-in .pixel-button:is(:hover,:focus-visible) {
+  border-color: #ffcc92;
+  background: #57365f;
+}
+.sound-toggle {
+  line-height: 1.2;
+  background: #100d2be6;
+  border: 2px solid #75618e;
+  box-shadow: 0 3px #07051a;
+}
+.sound-toggle:hover { border-color: #ffcba4; }
+@media (orientation: portrait) {
+  .lakeside { background-image: url('/starlight-mobile.png'); }
+  .title-screen { bottom: 15dvh; }
+  main:has(.check-in) { padding-top: 4.25rem; padding-bottom: 1.75rem; }
+}
+@media (min-aspect-ratio: 16/9), (min-aspect-ratio: 11/16) and (orientation: portrait) {
+  .lakeside { background-size: 100% 100%; }
+}
+@media (max-height: 720px) and (orientation: portrait) {
+  .check-in { padding: 1.25rem .85rem; }
+  .check-in h1 { margin-block: .5rem 1.2rem; }
+  .check-in .pixel-button { padding: .45rem .22rem; }
+}
+@media (max-height: 540px) {
+  .title-screen { bottom: 15dvh; }
+  .invitation { display: none; }
+  .game-title { font-size: 14dvh; margin: 0 0 5dvh; }
+  .title-screen button { font-size: 2rem; padding: .3rem 2rem; }
+  .check-in { padding-block: 1rem; }
+  main:has(.check-in) { padding: 3.75rem 1rem 1rem; }
+  .check-in > button { margin-top: .8rem; }
+  .check-in .grid { gap: .65rem; }
+  .check-in h1 { font-size: 2rem; margin: .4rem auto 1rem; }
+  .check-in .pixel-button { font-size: 1.4rem; padding: .25rem; }
+}
+
+.ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  color: #ffdc99;
+  line-height: 1;
+  font-size: 1.6rem;
+}
+.ornament::before, .ornament::after {
+  content: "";
+  width: 4rem;
+  height: 2px;
+  background: linear-gradient(90deg,transparent,#ffdc99);
+}
+.ornament::after { transform: scaleX(-1); }
+.play {
+  display: inline-block;
+  background: currentColor;
+  margin-right: .36em;
+  width: .38em;
+  height: .46em;
+  clip-path: polygon(0 0,30% 0,30% 16%,60% 16%,60% 33%,90% 33%,90% 67%,60% 67%,60% 84%,30% 84%,30% 100%,0 100%);
+}
+.finale {
+  padding: 3rem 3vw 1rem 49vw;
+}
+.finale .lakeside::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,transparent 30%,#0d091dd9 55%,#0d091dfc);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .finale .lakeside { animation: reveal 1.3s ease both; }
+  .finale article { animation: reveal 1s 1.65s ease both; }
+  @keyframes reveal { from { opacity: 0; } }
+}
+@media (max-width:819.98px), (max-aspect-ratio:106/100) {
+  .finale { padding: 39dvh 0 0; background: #0d091d; }
+  .finale .lakeside { height: 46dvh; }
+  .finale .lakeside::after { background: linear-gradient(transparent 65%,#0d091d); }
+}
+
+@media (min-width:820px) and (aspect-ratio > 1.06) {
+  main:has(.check-in) { padding-left: 48vw; padding-right: 4vw; }
+  .check-in { margin-top: 1rem; }
+}
+@media (max-height:540px) {
+  .ornament { display: none; }
+}
+
+.story-controls > span > span { width: 1.3rem; height: 3px; }
+.pause-symbol {
+  width: .45em;
+  height: .56em;
+  border-inline: .15em solid;
+}
+.film[data-paused="true"] * { animation-play-state: paused !important; }
+.film[data-paused="true"] .caption,
+.film[data-paused="true"] .shot { opacity: 1 !important; }
+.thought .pixel-button {
+  background: #ffe6ad;
+  color: #321b45;
+  border-color: #ffda9c;
+  box-shadow: inset 0 -4px #dc946e, 0 4px #0b0921;
+  padding-inline: .7em;
+}
+.thought .pixel-button:is(:hover,:focus-visible) { background: #fff4d9; }
+@media (max-height: 740px), (max-width: 450px) {
+  .thought .pixel-button { font-size: 1.5rem; padding-inline: .45em; }
+  .thought textarea { min-height: 5rem; margin-block: .7rem; }
+}
+@media (min-width: 820px) and (max-height: 760px) {
+  .check-in:has(.thought) { padding: 1.5rem; }
+  .thought h1 { font-size: 2rem; }
+  .thought p, .thought select, .thought textarea { font-size: 1.3rem; }
+  .thought textarea { height: 6rem; margin-block: .55rem; }
+  .thought > label, .thought > div { margin-top: .65rem; }
+}
+
+.signature {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+}
+.signature::before, .signature::after {
+  content: "";
+  width: 2rem;
+  height: 2px;
+  background: #ffb7bd7a;
+}
